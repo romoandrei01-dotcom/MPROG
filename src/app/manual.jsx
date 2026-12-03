@@ -6,6 +6,7 @@ import {
     Pressable,
     ScrollView,
     StyleSheet,
+    TextInput,
     Text,
     View,
 } from "react-native";
@@ -24,419 +25,555 @@ const colors = {
 // USER GUIDES
 // ========================================
 
-const guides = {
-  // ========================================
-  // CUSTOMER GUIDE
-  // ========================================
+const topic = (title, ...steps) => ({ title, steps });
 
+const commonTopics = [
+  topic(
+    "How to Access the User Manual",
+    "Before signing in, tap Help & User Manual on the Login screen.",
+    "After signing in, open Settings and locate Help & Support.",
+    "Tap User Manual.",
+    "Select Customer, Staff, or Admin.",
+    "Search for a topic or tap a section to expand its instructions.",
+    "Tap Back to return to the screen where you opened the manual."
+  ),
+
+  topic(
+    "Notifications",
+    "Tap the notification bell on your dashboard when available.",
+    "Review unread notifications and order updates.",
+    "Tap an applicable notification to open its related order.",
+    "Use the available options to mark notifications as read or remove them.",
+    "Notifications are generated locally within WashTrack and are not SMS or remote push notifications."
+  ),
+
+  topic(
+    "Data Storage and Privacy",
+    "WashTrack currently stores its records locally on the device.",
+    "Records, photos, payments, and notifications do not automatically synchronize across devices.",
+    "Do not clear application data or uninstall WashTrack unless you understand that locally stored records may be lost.",
+    "CSV and PDF exports are reports, not complete restorable backups.",
+    "Keep customer information, payment proofs, and account credentials confidential."
+  )
+];
+
+const accountTopics = [
+  topic(
+    "Managing Your Profile",
+    "Open Settings from the dashboard.",
+    "Select the profile option.",
+    "Review and update the editable account information.",
+    "Add or change your profile photo when needed.",
+    "Save your changes."
+  ),
+
+  topic(
+    "Changing Your Password",
+    "Open Settings.",
+    "Select Change Password.",
+    "Enter your current password.",
+    "Enter and confirm your new password.",
+    "Save the changes and keep your password secure."
+  ),
+
+  topic(
+    "Logging Out",
+    "Open Settings.",
+    "Scroll to the Logout option.",
+    "Tap Logout and confirm when prompted.",
+    "You will return to the Login screen.",
+    "Always log out when leaving a shared device unattended."
+  )
+];
+
+const operationTopics = [
+  topic(
+    "Registering and Managing Customers",
+    "Open Customers from the dashboard or bottom navigation.",
+    "Select the option to register a new customer.",
+    "Enter the required customer information.",
+    "Review and save the customer record.",
+    "Use the search function to locate existing customers.",
+    "Provide the assigned Customer ID for laundry tracking."
+  ),
+
+  topic(
+    "Creating a Laundry Order",
+    "Open Create New Order or New Order.",
+    "Select an existing customer.",
+    "Select the appropriate laundry service.",
+    "Enter the laundry weight and required order details.",
+    "Record special care instructions when applicable.",
+    "Select Normal, Priority, or Express queue as appropriate.",
+    "Set the expected pickup date and time.",
+    "Review the pricing and payment method.",
+    "Tap Create Order and confirm that the order was saved."
+  ),
+
+  topic(
+    "Managing Orders and Queues",
+    "Open Orders from the dashboard.",
+    "Search for an order or customer using the available search options.",
+    "Use status, queue, payment, and release filters when available.",
+    "Review priority and express orders according to shop procedures.",
+    "Open an order to review its complete information.",
+    "Check special instructions before processing the laundry."
+  ),
+
+  topic(
+    "Updating Laundry Processing Status",
+    "Open the appropriate Order Details screen.",
+    "Review the current status and laundry instructions.",
+    "Use the available processing action to advance the order.",
+    "Confirm each status update.",
+    "Follow the applicable washing, drying, ironing, and folding stages.",
+    "Mark the order Ready for Pickup when processing is finished.",
+    "Do not treat Ready for Pickup as a completed transaction.",
+    "Use the release procedure after payment and actual handover."
+  ),
+
+  topic(
+    "Updating Pickup Schedules",
+    "Open the relevant Order Details screen.",
+    "Select the pickup schedule update option.",
+    "Choose the revised date and time.",
+    "Review and save the new schedule.",
+    "Confirm that the updated schedule appears in the order details."
+  ),
+
+  topic(
+    "Recording and Resolving Delays",
+    "Open the delayed laundry order.",
+    "Select the delay recording or update option.",
+    "Enter the reason for the delay.",
+    "Provide a revised pickup schedule when applicable.",
+    "Save the delay information.",
+    "Clear the recorded delay once it has been resolved."
+  ),
+
+  topic(
+    "Recording Cash Payments",
+    "Open the order and locate its payment information.",
+    "Select Cash as the payment method when appropriate.",
+    "Review the total amount and outstanding balance.",
+    "Enter the actual cash amount received.",
+    "Review the payment details before confirming.",
+    "Check the updated payment status and remaining balance.",
+    "Do not release the order until the required payment is fully settled."
+  ),
+
+  topic(
+    "Verifying GCash Payments",
+    "Open the order and review its submitted GCash payment.",
+    "Inspect the transaction reference number and uploaded payment proof.",
+    "Independently confirm the payment against the actual receiving account.",
+    "Approve the payment only after confirming that it was received.",
+    "Reject invalid or incorrect submissions and provide a clear reason.",
+    "Review the updated payment status.",
+    "GCash verification is manual and is not connected to an automatic payment gateway."
+  ),
+
+  topic(
+    "Understanding Payment Status",
+    "Unpaid means the required payment has not been fully settled.",
+    "Pending Verification means a submitted payment is awaiting review.",
+    "Paid means the required payment has been recorded as fully settled.",
+    "Rejected means the submitted payment was not accepted.",
+    "Review the payment history and outstanding balance before releasing an order."
+  ),
+
+  topic(
+    "Scanning an Order QR Code",
+    "Open the available Scan Order option.",
+    "Allow camera access when prompted.",
+    "Ask the customer to present the order QR ticket.",
+    "Position the QR code inside the scanner area.",
+    "Review the retrieved order details.",
+    "If scanning is unavailable, use the manual order lookup option.",
+    "A valid QR code identifies the order but does not independently establish the collector's identity."
+  ),
+
+  topic(
+    "Releasing a Laundry Order",
+    "Locate the correct order using its QR ticket or manual lookup.",
+    "Confirm that the order is Ready for Pickup.",
+    "Confirm that the payment is fully settled.",
+    "Open the laundry release action.",
+    "Identify whether the collector is the customer or an authorized representative.",
+    "Enter the representative's full name when applicable.",
+    "Verify the collector and confirm the actual laundry handover.",
+    "Review the verification method and optional remarks.",
+    "Confirm the release only after handing over the laundry.",
+    "The system records the release and marks the order Completed."
+  ),
+
+  topic(
+    "Capturing and Reviewing Completion Photos",
+    "Open the relevant laundry order.",
+    "Locate the completion photo section when available.",
+    "Tap the option to capture a completion photo.",
+    "Allow camera access when prompted.",
+    "Capture a clear image of the completed laundry.",
+    "Confirm and save the photo.",
+    "Use the preview or retake option when necessary.",
+    "Avoid including unnecessary personal information in the photo."
+  ),
+
+  topic(
+    "Reviewing Order Activity",
+    "Open an existing laundry order.",
+    "Locate its activity history or release information.",
+    "Review recorded processing updates, payment actions, and release details.",
+    "Check the recorded dates and responsible personnel when available.",
+    "Use the history to clarify operational concerns."
+  )
+];
+
+const guides = {
   customer: {
     title: "Customer Guide",
-    subtitle: "Track your laundry without signing in.",
+    subtitle: "Track orders, review payments, and collect your laundry.",
     icon: "person-outline",
 
     sections: [
-      {
-        title: "How to Track Your Laundry",
-        steps: [
-          "Open WashTrack and tap Track Your Laundry.",
-          "Enter the Customer ID provided by the laundry staff.",
-          "Tap Track Laundry.",
-          "Review your laundry orders and their current status.",
-          "Tap View Details to see more information about an order.",
-          "Pull down on the screen or tap the refresh icon to retrieve updated order information.",
-        ],
-      },
+      topic(
+        "Getting Started",
+        "Open WashTrack.",
+        "Tap Track Your Laundry on the Login screen.",
+        "Customers do not need a staff or administrator account.",
+        "Use the Customer ID provided by the laundry shop."
+      ),
 
-      {
-        title: "Understanding Order Status",
-        steps: [
-          "Pending: Your laundry is waiting to be processed.",
-          "Washing: Your laundry is being washed.",
-          "Drying: Your laundry is being dried.",
-          "Ironing: Your laundry is being ironed, when applicable.",
-          "Folding: Your laundry is being folded.",
-          "Ongoing: Your laundry is currently being processed.",
-          "Ready for Pickup: Your laundry is ready to collect.",
-          "Completed: The laundry transaction has been completed.",
-        ],
-      },
+      topic(
+        "Tracking Your Laundry",
+        "Enter your assigned Customer ID.",
+        "Tap Track Laundry.",
+        "Review the available laundry orders.",
+        "Tap View Details to inspect an individual order.",
+        "Refresh the screen to retrieve updated local information.",
+        "Contact the shop if your Customer ID cannot be found."
+      ),
 
-      {
-        title: "How to View Order Details",
-        steps: [
-          "Track your laundry using your Customer ID.",
-          "Find the laundry order you want to review.",
-          "Tap View Details.",
-          "Review the laundry service, weight, queue, order status, pickup schedule, and total order value.",
-          "Return to the Customer Tracking screen to view your other orders.",
-        ],
-      },
+      topic(
+        "Understanding Order Status",
+        "Pending: Your laundry is waiting to be processed.",
+        "Washing: Your laundry is being washed.",
+        "Drying: Your laundry is being dried.",
+        "Ironing: Your laundry is being ironed when applicable.",
+        "Folding: Your laundry is being folded.",
+        "Ready for Pickup: Your laundry is ready for collection.",
+        "Completed: Your laundry has been released or the transaction has been completed.",
+        "Some older records may display legacy status labels."
+      ),
 
-      {
-        title: "How to View Completion Photos",
-        steps: [
-          "Track your laundry using your Customer ID.",
-          "Find an order marked Completed.",
-          "Look for the Photo Proof Available section.",
-          "Tap the photo or View Full Photo.",
-          "Review the photo in full-screen mode.",
-          "Tap the X button to close the preview.",
-          "If no completion photo is available, contact the laundry staff when necessary.",
-        ],
-      },
+      topic(
+        "Viewing Order Details",
+        "Track your laundry using your Customer ID.",
+        "Select the order you want to review.",
+        "Check the service, weight, queue, and total amount.",
+        "Review the processing status and pickup schedule.",
+        "Check payment information, QR ticket, and release details when available."
+      ),
 
-      {
-        title: "Pickup Schedules and Delays",
-        steps: [
-          "Track your laundry using your Customer ID.",
-          "Check the pickup schedule displayed on your order.",
-          "Open View Details for additional information.",
-          "Review any delay or overdue pickup notice displayed on the order.",
-          "Refresh your orders to check for updated pickup schedules.",
-          "Contact the laundry staff if you need clarification.",
-        ],
-      },
+      topic(
+        "Pickup Schedules and Delays",
+        "Open the appropriate laundry order.",
+        "Review its expected pickup date and time.",
+        "Check for delay notices and revised pickup schedules.",
+        "Review the shop's operating hours before visiting.",
+        "Contact the laundry shop if you need clarification."
+      ),
 
-      {
-        title: "How to Access Help",
-        steps: [
-          "Open the Customer Tracking screen.",
-          "Tap Help in the upper-right corner.",
-          "Select Customer from the available user guides.",
-          "Tap a topic to view its instructions.",
-          "Tap Back to return to the previous screen.",
-        ],
-      },
+      topic(
+        "Paying Through Cash",
+        "Review your order total and outstanding balance.",
+        "Pay the required amount directly to the laundry staff.",
+        "Ask the staff to record your payment in WashTrack.",
+        "Refresh your order information to check the updated payment status."
+      ),
 
-      {
-        title: "How to Return to the Login Screen",
-        steps: [
-          "Return to the Customer Tracking screen.",
-          "Tap Back to Login in the upper-left corner.",
-          "You will be redirected to the Login screen.",
-          "Customers do not need to log out because laundry tracking does not require signing in.",
-        ],
-      },
-    ],
+      topic(
+        "Submitting a GCash Payment",
+        "Open your laundry order.",
+        "Review the GCash payment instructions when available.",
+        "Confirm the receiving account and required amount before transferring money.",
+        "Complete the payment using your GCash application.",
+        "Enter the correct transaction reference number.",
+        "Attach the payment proof using the available upload option.",
+        "Submit the payment for verification.",
+        "Wait for the laundry staff to manually verify the payment."
+      ),
+
+      topic(
+        "Checking Payment Verification",
+        "Open your laundry order and review its payment status.",
+        "Pending Verification means the shop has not yet approved the submission.",
+        "Paid means the required payment has been recorded as settled.",
+        "If rejected, review the reason provided by the shop.",
+        "Correct and resubmit the payment information when permitted.",
+        "Do not send another payment without first confirming the original transaction."
+      ),
+
+      topic(
+        "Using Your Order QR Ticket",
+        "Open the details of the laundry order you intend to collect.",
+        "Locate the order QR ticket.",
+        "Present the QR code to the laundry staff during pickup.",
+        "Use the order reference for manual verification if necessary.",
+        "Do not share your QR ticket with unauthorized individuals."
+      ),
+
+      topic(
+        "Collecting Your Laundry",
+        "Confirm that the order is Ready for Pickup.",
+        "Check that the required payment is fully settled.",
+        "Visit the shop during its operating hours.",
+        "Present your order QR ticket or order reference.",
+        "Allow the staff to verify the order and collector.",
+        "Receive and inspect your laundry.",
+        "Check the Completed status and release record after handover."
+      ),
+
+      topic(
+        "Viewing Completion Photos",
+        "Open the appropriate laundry order.",
+        "Locate the completion photo section when available.",
+        "Tap the photo or preview option.",
+        "Review the image and close the preview when finished.",
+        "Contact the shop if the photo is unavailable or unclear."
+      ),
+
+      topic(
+        "Submitting Customer Feedback",
+        "Open a completed laundry order.",
+        "Locate the customer feedback section.",
+        "Choose a rating from one to five stars.",
+        "Enter an optional comment of up to 500 characters.",
+        "Review and confirm your feedback.",
+        "Only one feedback submission is allowed per eligible completed order.",
+        "Submitted feedback cannot currently be edited or deleted through the customer interface."
+      ),
+
+      topic(
+        "Returning to Login",
+        "Return to the Customer Tracking screen.",
+        "Tap Back to Login.",
+        "Use Help & User Manual on the Login screen whenever you need instructions.",
+        "Customers do not need to log out of a staff account because tracking does not require signing in."
+      ),
+
+      topic(
+        "Troubleshooting Customer Tracking",
+        "Check that your Customer ID was entered correctly.",
+        "Refresh the order list if information appears outdated.",
+        "Ask the shop to confirm your order if no record appears.",
+        "If a QR code cannot be scanned, request manual verification.",
+        "Remember that this version does not synchronize records across separate devices."
+      ),
+
+      ...commonTopics
+    ]
   },
-
-  // ========================================
-  // STAFF GUIDE
-  // ========================================
 
   staff: {
     title: "Staff Guide",
-    subtitle: "Manage customers and laundry operations.",
+    subtitle: "Manage customers, orders, payments, and laundry releases.",
     icon: "clipboard-outline",
 
     sections: [
-      {
-        title: "How to Sign In",
-        steps: [
-          "Open WashTrack.",
-          "Enter your registered staff email and password.",
-          "Tap Sign In.",
-          "You will be directed to the Staff Dashboard.",
-        ],
-      },
+      topic(
+        "Signing In as Staff",
+        "Open WashTrack.",
+        "Enter your authorized staff email and password.",
+        "Tap Sign In.",
+        "The Staff Dashboard will open.",
+        "Contact the administrator if your account is unavailable."
+      ),
 
-      {
-        title: "Understanding the Staff Dashboard",
-        steps: [
-          "Review the total number of laundry orders.",
-          "Check the number of registered customers.",
-          "Monitor pending, ongoing, ready for pickup, and completed orders.",
-          "Use Quick Actions to create orders, view orders, and access customer records.",
-          "Use the bottom navigation bar to access Home, Orders, New Order, Customers, and Settings.",
-        ],
-      },
+      topic(
+        "Understanding the Staff Dashboard",
+        "Review the displayed order and customer totals.",
+        "Monitor pending, processing, ready, and completed orders.",
+        "Review the shop's operating information.",
+        "Use Quick Actions to access daily laundry operations.",
+        "Use the bottom navigation to open Orders, New Order, Customers, and Settings."
+      ),
 
-      {
-        title: "How to Manage Customers",
-        steps: [
-          "Tap Customers from Quick Actions or the bottom navigation bar.",
-          "Register a new customer using the available form.",
-          "Enter the required customer information.",
-          "Save the customer record.",
-          "Use the customer list to search for and manage existing records.",
-          "Provide the Customer ID so the customer can track laundry orders.",
-        ],
-      },
+      ...operationTopics,
+      ...accountTopics,
+      ...commonTopics,
 
-      {
-        title: "How to Create a Laundry Order",
-        steps: [
-          "Tap Create New Order from the Staff Dashboard or New Order from the bottom navigation bar.",
-          "Select the customer.",
-          "Select the laundry service.",
-          "Enter the laundry weight and other required details.",
-          "Choose the applicable queue or priority.",
-          "Set the expected pickup schedule.",
-          "Review the order information and pricing.",
-          "Save the order.",
-        ],
-      },
-
-      {
-        title: "How to Update Order Status",
-        steps: [
-          "Tap View Orders from Quick Actions or Orders from the bottom navigation bar.",
-          "Find the order using the list or search function.",
-          "Open its Order Details screen.",
-          "Review the current processing status.",
-          "Select the applicable status update option.",
-          "Confirm the change.",
-          "Continue updating the order as laundry processing progresses.",
-          "Mark the order as Ready for Pickup when the laundry is ready for collection.",
-          "Mark the order as Completed once the transaction has been completed.",
-        ],
-      },
-
-      {
-        title: "How to Update Pickup Schedules",
-        steps: [
-          "Open Orders from the Staff Dashboard.",
-          "Find and open the relevant laundry order.",
-          "Select Update Pickup Schedule.",
-          "Choose or enter the revised date and time.",
-          "Save the updated schedule.",
-          "Review the new pickup information in Order Details.",
-        ],
-      },
-
-      {
-        title: "How to Record Delays",
-        steps: [
-          "Open the relevant Order Details screen.",
-          "Tap Record or Update Delay.",
-          "Enter the reason for the delay.",
-          "Provide a revised pickup schedule when applicable.",
-          "Save the delay information.",
-          "Clear the recorded delay when it has been resolved.",
-        ],
-      },
-
-      {
-        title: "How to Capture Completion Photos",
-        steps: [
-          "Open the laundry order.",
-          "Update its status to Completed.",
-          "Find the Photo Proof of Completion section.",
-          "Tap Take Completion Photo.",
-          "Allow camera access when prompted.",
-          "Take a picture of the completed laundry.",
-          "Confirm the photo to save it to the order.",
-          "Use Retake Completion Photo if a replacement is needed.",
-        ],
-      },
-
-      {
-        title: "How to View Completion Photos",
-        steps: [
-          "Open Orders from the Staff Dashboard.",
-          "Find and open a completed laundry order.",
-          "Locate the Photo Proof of Completion section.",
-          "Review the saved completion photo.",
-          "Use the available photo preview option to inspect the image.",
-        ],
-      },
-
-      {
-        title: "How to Access Account Settings",
-        steps: [
-          "Return to the Staff Dashboard.",
-          "Tap Settings in the bottom navigation bar.",
-          "Review your profile and account information.",
-          "Select the applicable account settings option to manage your account.",
-          "Use the Change Password option if you need to update your password.",
-        ],
-      },
-
-      {
-        title: "How to Access the User Manual",
-        steps: [
-          "Return to the Staff Dashboard.",
-          "Tap Settings in the bottom navigation bar.",
-          "Scroll to the Help & Support section.",
-          "Tap User Manual.",
-          "Select Staff from the available user guides.",
-          "Tap a topic to view its instructions.",
-        ],
-      },
-
-      {
-        title: "How to Log Out",
-        steps: [
-          "Return to the Staff Dashboard.",
-          "Tap Settings in the bottom navigation bar.",
-          "Scroll down to the bottom of the Settings screen.",
-          "Tap Logout.",
-          "Confirm the logout if prompted.",
-          "You will be redirected to the Login screen.",
-        ],
-      },
-    ],
+      topic(
+        "Troubleshooting Staff Operations",
+        "Review required fields if an order cannot be saved.",
+        "Check that the selected customer and service are valid.",
+        "Check the current status if a processing action is unavailable.",
+        "Verify payment and readiness if release is blocked.",
+        "Check camera permissions if scanning or photo capture fails.",
+        "Contact the administrator for account or configuration concerns."
+      )
+    ]
   },
 
-  // ========================================
-  // ADMIN GUIDE
-  // ========================================
-
   admin: {
-    title: "Admin Guide",
-    subtitle: "Oversee laundry operations and services.",
+    title: "Administrator Guide",
+    subtitle: "Manage business operations, staff, services, and analytics.",
     icon: "shield-checkmark-outline",
 
     sections: [
-      {
-        title: "How to Sign In as Admin",
-        steps: [
-          "Open the WashTrack Login screen.",
-          "Enter your administrator email and password.",
-          "Tap Sign In.",
-          "The Admin Dashboard will open.",
-        ],
-      },
+      topic(
+        "Signing In as Administrator",
+        "Open the WashTrack Login screen.",
+        "Enter your administrator email and password.",
+        "Tap Sign In.",
+        "The Admin Dashboard will open."
+      ),
 
-      {
-        title: "Understanding the Admin Dashboard",
-        steps: [
-          "Review the total number of laundry orders.",
-          "Check the registered customer count.",
-          "Monitor pending, ongoing, ready for pickup, and completed orders.",
-          "Review the number of available laundry services.",
-          "Use Quick Actions to create new orders and manage staff accounts.",
-          "Use the bottom navigation bar to access Home, Orders, New Order, Customers, Services, Reports, and Settings.",
-        ],
-      },
+      topic(
+        "Understanding the Admin Dashboard",
+        "Review the available order, customer, and service statistics.",
+        "Monitor laundry processing and completed transactions.",
+        "Use Quick Actions to manage staff and business operations.",
+        "Access reports and customer feedback for performance monitoring.",
+        "Use the navigation bar to access the available management screens."
+      ),
 
-      {
-        title: "How to Manage Laundry Services",
-        steps: [
-          "Tap Services in the bottom navigation bar or Manage in the Laundry Services section.",
-          "Review the existing laundry services.",
-          "Add a new service using the available form.",
-          "Enter the required service details and pricing.",
-          "Save the service.",
-          "Edit or delete existing services when necessary.",
-        ],
-      },
+      topic(
+        "Managing Laundry Services",
+        "Open Services from the Admin Dashboard.",
+        "Review the available laundry services.",
+        "Use the add service option to create a service.",
+        "Enter the required service information and pricing.",
+        "Review and save the service.",
+        "Use the available edit or management options when changes are needed.",
+        "Review the operational impact before removing a service."
+      ),
 
-      {
-        title: "How to Manage Staff Accounts",
-        steps: [
-          "Open the Admin Dashboard.",
-          "Locate the Quick Actions section.",
-          "Tap Manage Staff Accounts.",
-          "Review the existing staff accounts.",
-          "Use the available account management options to add or edit staff accounts.",
-          "Save the required account changes.",
-          "Provide staff members with their authorized login credentials.",
-        ],
-      },
+      topic(
+        "Managing Staff Accounts",
+        "Open Manage Staff Accounts from the Admin Dashboard.",
+        "Review existing staff accounts.",
+        "Use the available option to add a staff account.",
+        "Enter the required account information.",
+        "Save the account and securely provide its login credentials.",
+        "Update account details or access status when necessary.",
+        "Restrict administrator access to authorized personnel."
+      ),
 
-      {
-        title: "How to Manage Customers",
-        steps: [
-          "Tap Customers in the bottom navigation bar.",
-          "Review the registered customer records.",
-          "Register a new customer using the available form when necessary.",
-          "Enter and save the required customer information.",
-          "Use the available search and management options to maintain customer records.",
-          "Provide customers with their assigned Customer IDs for laundry tracking.",
-        ],
-      },
+      topic(
+        "Configuring Business Information",
+        "Open Business Settings from the available administrator options.",
+        "Enter the shop name, tagline, and contact information.",
+        "Upload or change the business logo when necessary.",
+        "Configure operating days and opening and closing times.",
+        "Review the receipt footer and other available settings.",
+        "Save the business configuration.",
+        "Review the updated business information displayed in WashTrack."
+      ),
 
-      {
-        title: "How to Create a Laundry Order",
-        steps: [
-          "Tap Create New Order from Quick Actions or New Order from the bottom navigation bar.",
-          "Select the customer and laundry service.",
-          "Enter the laundry weight and other required details.",
-          "Choose the applicable queue or priority.",
-          "Set the expected pickup schedule.",
-          "Review the order information and pricing.",
-          "Save the order.",
-        ],
-      },
+      topic(
+        "Configuring Payment Information",
+        "Open the available administrator payment settings.",
+        "Review the supported payment methods.",
+        "Configure the correct GCash receiving information when applicable.",
+        "Verify the accuracy of the payment instructions before saving.",
+        "Ensure staff understand the manual payment verification procedure."
+      ),
 
-      {
-        title: "How to Manage Laundry Orders",
-        steps: [
-          "Tap Orders in the bottom navigation bar.",
-          "Review the available laundry orders.",
-          "Find the order you want to manage.",
-          "Open its Order Details screen.",
-          "Review or update the order status when necessary.",
-          "Review pickup schedules and recorded delays.",
-          "Save any changes made to the order.",
-        ],
-      },
+      ...operationTopics,
 
-      {
-        title: "How to Review Completion Photos",
-        steps: [
-          "Tap Orders in the bottom navigation bar.",
-          "Select a completed laundry order.",
-          "Locate the Photo Proof of Completion section.",
-          "Use the available photo preview option to inspect the saved photo.",
-          "Use Retake Completion Photo if the proof needs replacing.",
-        ],
-      },
+      topic(
+        "Accessing Reports and Analytics",
+        "Open Reports from the Admin Dashboard.",
+        "Choose the appropriate reporting period.",
+        "Use a custom date range when necessary.",
+        "Apply the selected filters.",
+        "Review the relevant report section.",
+        "Reset the filters to return to the default reporting view."
+      ),
 
-      {
-        title: "How to Access Reports",
-        steps: [
-          "Return to the Admin Dashboard.",
-          "Tap Reports in the bottom navigation bar.",
-          "Review the available laundry business reports.",
-          "Use the available reporting options to monitor laundry operations and business performance.",
-          "Return to the Admin Dashboard when finished.",
-        ],
-      },
+      topic(
+        "Understanding Business Reports",
+        "Overview summarizes key business indicators.",
+        "Revenue shows recorded payment and revenue information.",
+        "Orders summarizes order volumes and processing status.",
+        "Services shows service usage and revenue performance.",
+        "Customers provides customer-related analytics.",
+        "Staff shows recorded staff activity and performance information.",
+        "Operations provides queue, processing, and release indicators.",
+        "Transactions displays payment-related records.",
+        "Review data quality notices and the selected reporting period before interpreting results."
+      ),
 
-      {
-        title: "How to Access Account Settings",
-        steps: [
-          "Return to the Admin Dashboard.",
-          "Tap Settings in the bottom navigation bar.",
-          "Review your profile and account information.",
-          "Select the applicable account settings option to manage your account.",
-          "Use Change Password if you need to update your password.",
-          "Review the available administrator-only business management options when necessary.",
-        ],
-      },
+      topic(
+        "Exporting CSV Reports",
+        "Open Reports.",
+        "Select and apply the required reporting period.",
+        "Open the report export option.",
+        "Choose the appropriate report type.",
+        "Select CSV as the export format.",
+        "Generate the report and choose an available sharing or saving option.",
+        "Open the CSV file in a compatible spreadsheet application."
+      ),
 
-      {
-        title: "How to Access the User Manual",
-        steps: [
-          "Return to the Admin Dashboard.",
-          "Tap Settings in the bottom navigation bar.",
-          "Scroll to the Help & Support section.",
-          "Tap User Manual.",
-          "Select Admin from the available user guides.",
-          "Tap a topic to view its instructions.",
-        ],
-      },
+      topic(
+        "Exporting PDF Reports",
+        "Open Reports.",
+        "Apply the desired reporting filters.",
+        "Open the report export option.",
+        "Select the report type and PDF format.",
+        "Generate the PDF report.",
+        "Use the available sharing or saving options.",
+        "Review the exported document before distributing it."
+      ),
 
-      {
-        title: "How to Log Out",
-        steps: [
-          "Return to the Admin Dashboard.",
-          "Tap Settings in the bottom navigation bar.",
-          "Scroll down to the bottom of the Settings screen.",
-          "Tap Logout.",
-          "Confirm the logout if prompted.",
-          "You will be redirected to the Login screen.",
-        ],
-      },
-    ],
-  },
+      topic(
+        "Printing Reports",
+        "Open Reports and apply the required filters.",
+        "Select the appropriate report type.",
+        "Choose the print option.",
+        "Review the system print preview.",
+        "Select an available printer or supported print destination.",
+        "Confirm the print request."
+      ),
+
+      topic(
+        "Monitoring Customer Feedback",
+        "Open Customer Feedback from the Admin Dashboard.",
+        "Review the total reviews and average customer rating.",
+        "Check positive, neutral, and negative feedback indicators.",
+        "Review service-level ratings and customer comments.",
+        "Use the Trends section to monitor feedback over time.",
+        "Use the Reviews section to inspect individual submissions.",
+        "Apply filters when reviewing specific feedback records.",
+        "Interpret ratings carefully when only a small number of reviews are available."
+      ),
+
+      topic(
+        "Understanding Feedback Ratings",
+        "One star means Very Dissatisfied.",
+        "Two stars means Dissatisfied.",
+        "Three stars means Neutral.",
+        "Four stars means Satisfied.",
+        "Five stars means Very Satisfied.",
+        "Use feedback to identify service improvement opportunities."
+      ),
+
+      ...accountTopics,
+      ...commonTopics,
+
+      topic(
+        "Troubleshooting Administrator Operations",
+        "Check administrator access if a management screen is unavailable.",
+        "Verify required fields before saving services or business settings.",
+        "Review the date range if reports contain no records.",
+        "Confirm that sharing or printing is supported by the device.",
+        "Review the applied filters if feedback results appear incomplete.",
+        "Avoid clearing application data as a troubleshooting step because local records may be lost."
+      )
+    ]
+  }
 };
-
-// ========================================
-// EXPANDABLE GUIDE SECTION
-// ========================================
 
 function GuideSection({
   section,
@@ -506,17 +643,31 @@ export default function UserManualScreen() {
   const [expandedSections, setExpandedSections] =
     useState({});
 
+  const [search, setSearch] = useState("");
+
   const currentGuide = guides[selectedRole];
+
+  const query = search.trim().toLowerCase();
+
+  const filteredSections = currentGuide.sections.filter(
+    (section) =>
+      !query ||
+      section.title.toLowerCase().includes(query) ||
+      section.steps.some((step) =>
+        step.toLowerCase().includes(query)
+      )
+  );
 
   const toggleSection = (key) => {
     setExpandedSections((previous) => ({
       ...previous,
-      [key]: !previous[key],
+      [key]: !(previous[key] ?? Boolean(query)),
     }));
   };
 
   const selectRole = (role) => {
     setSelectedRole(role);
+    setSearch("");
     setExpandedSections({});
   };
 
@@ -525,12 +676,20 @@ export default function UserManualScreen() {
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
       >
         {/* BACK BUTTON */}
 
         <Pressable
           style={styles.backButton}
-          onPress={() => router.back()}
+          onPress={() => {
+            if (router.canGoBack()) {
+              router.back();
+            } else {
+              router.replace("/login");
+            }
+          }}
           accessibilityRole="button"
           accessibilityLabel="Go back"
         >
@@ -646,17 +805,74 @@ export default function UserManualScreen() {
           Tap a topic below to view its instructions.
         </Text>
 
+                <View style={styles.searchBox}>
+          <Ionicons
+            name="search-outline"
+            size={21}
+            color={colors.primary}
+          />
+
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search manual topics..."
+            placeholderTextColor={colors.secondary}
+            value={search}
+            onChangeText={setSearch}
+            autoCorrect={false}
+            returnKeyType="search"
+            accessibilityLabel="Search user manual"
+          />
+
+          {search.length > 0 && (
+            <Pressable
+              onPress={() => setSearch("")}
+              style={styles.clearSearch}
+              accessibilityRole="button"
+              accessibilityLabel="Clear manual search"
+            >
+              <Ionicons
+                name="close-circle-outline"
+                size={22}
+                color={colors.secondary}
+              />
+            </Pressable>
+          )}
+        </View>
+
+        <Text style={styles.resultCount}>
+          {filteredSections.length} of{" "}
+          {currentGuide.sections.length} topics
+        </Text>
+
+        {filteredSections.length === 0 && (
+          <View style={styles.noResults}>
+            <Ionicons
+              name="search-outline"
+              size={32}
+              color={colors.secondary}
+            />
+
+            <Text style={styles.noResultsTitle}>
+              No matching topics
+            </Text>
+
+            <Text style={styles.noResultsText}>
+              Try another keyword or select a different user guide.
+            </Text>
+          </View>
+        )}
+
         {/* GUIDE SECTIONS */}
 
-        {currentGuide.sections.map((section, index) => {
-          const key = `${selectedRole}-${index}`;
+        {filteredSections.map((section) => {
+          const key = `${selectedRole}-${section.title}`;
 
           return (
             <GuideSection
               key={key}
               sectionKey={key}
               section={section}
-              expanded={Boolean(expandedSections[key])}
+              expanded={expandedSections[key] ?? Boolean(query)}
               onToggle={() => toggleSection(key)}
             />
           );
@@ -689,10 +905,7 @@ export default function UserManualScreen() {
             </Text>
 
             <Text style={styles.noticeText}>
-              Completion photos are stored locally
-              in this version of WashTrack. Photos
-              will not automatically synchronize
-              between different devices.
+              Orders, customer records, payments, feedback, and photos are stored locally. Records do not automatically synchronize between devices. Uninstalling the app or clearing its data may result in data loss.
             </Text>
           </View>
         </View>
@@ -709,7 +922,7 @@ export default function UserManualScreen() {
           </Text>
 
           <Text style={styles.footerVersion}>
-            User Manual • Version 1.0
+            User Manual - Version 1.0
           </Text>
         </View>
       </ScrollView>
@@ -722,6 +935,65 @@ export default function UserManualScreen() {
 // ========================================
 
 const styles = StyleSheet.create({
+
+  searchBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    minHeight: 52,
+    gap: 10,
+    marginBottom: 10,
+  },
+
+  searchInput: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 50,
+    fontSize: 14,
+    color: colors.text,
+  },
+
+  clearSearch: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  resultCount: {
+    color: colors.secondary,
+    fontSize: 12,
+    marginBottom: 15,
+  },
+
+  noResults: {
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 14,
+    padding: 25,
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 15,
+  },
+
+  noResultsTitle: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: colors.text,
+  },
+
+  noResultsText: {
+    fontSize: 13,
+    color: colors.secondary,
+    textAlign: "center",
+    lineHeight: 20,
+  },
+
   container: {
     flex: 1,
     backgroundColor: colors.background,

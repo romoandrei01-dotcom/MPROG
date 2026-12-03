@@ -1,5 +1,13 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import OrderFeedback from "../../../components/OrderFeedback";
+import AppCard from "../../../components/AppCard";
+import LoadingState from "../../../components/LoadingState";
+
+import {
+  colors as themeColors,
+  radius as themeRadius,
+  sizes as themeSizes,
+} from "../../../constants/theme";
 import QRCode from "react-native-qrcode-svg";
 import * as FileSystem from "expo-file-system/legacy";
 import * as ImagePicker from "expo-image-picker";
@@ -240,7 +248,7 @@ function DetailRow({
 
 function Section({ title, icon, children }) {
   return (
-    <View style={styles.card}>
+    <AppCard style={styles.card} padding={20}>
       <View style={styles.sectionHeader}>
         <Ionicons
           name={icon}
@@ -254,7 +262,7 @@ function Section({ title, icon, children }) {
       </View>
 
       {children}
-    </View>
+    </AppCard>
   );
 }
 
@@ -1551,6 +1559,7 @@ function CustomerPayment({
                     )
                   }
                   placeholder="Enter transaction reference"
+                  accessibilityLabel="GCash transaction reference number"
                   placeholderTextColor="#94A3B8"
                   keyboardType="number-pad"
                   autoCorrect={false}
@@ -2440,16 +2449,11 @@ export default function CustomerOrderDetailsScreen() {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator
-          size="large"
-          color={colors.primary}
-        />
-
-        <Text style={styles.loadingText}>
-          Loading laundry details...
-        </Text>
-      </View>
+      <LoadingState
+        title="Loading laundry details..."
+        description="Preparing your order status, payment information, and pickup details."
+        fullScreen
+      />
     );
   }
 
@@ -2556,6 +2560,7 @@ export default function CustomerOrderDetailsScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
       >
         {/* BACK BUTTON */}
 
@@ -3611,10 +3616,10 @@ const styles = StyleSheet.create({
   // ======================================
 
   card: {
-    backgroundColor: colors.white,
+    backgroundColor: themeColors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 16,
+    borderColor: themeColors.border,
+    borderRadius: themeRadius.lg,
     padding: 20,
     marginBottom: 18,
   },
@@ -3652,6 +3657,7 @@ const styles = StyleSheet.create({
   },
 
   detailValue: {
+    minWidth: 0,
     color: colors.text,
     fontSize: 14,
     fontWeight: "600",
@@ -3965,14 +3971,14 @@ const styles = StyleSheet.create({
 
   input: {
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 11,
-    backgroundColor: colors.white,
+    borderColor: themeColors.border,
+    borderRadius: themeRadius.md,
+    backgroundColor: themeColors.surface,
     paddingHorizontal: 14,
     paddingVertical: 14,
     color: colors.text,
     fontSize: 14,
-    minHeight: 50,
+    minHeight: themeSizes.inputHeight,
   },
 
   fieldHint: {
@@ -4042,10 +4048,10 @@ const styles = StyleSheet.create({
   // ======================================
 
   actionButton: {
-    backgroundColor: colors.primary,
-    borderRadius: 12,
+    backgroundColor: themeColors.primary,
+    borderRadius: themeRadius.md,
     padding: 15,
-    minHeight: 48,
+    minHeight: themeSizes.buttonHeight,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -4288,10 +4294,10 @@ const styles = StyleSheet.create({
   // ======================================
 
   photoCard: {
-    backgroundColor: colors.white,
+    backgroundColor: themeColors.surface,
     borderWidth: 1,
-    borderColor: colors.gray,
-    borderRadius: 13,
+    borderColor: themeColors.borderLight,
+    borderRadius: themeRadius.md,
     padding: 13,
     marginBottom: 16,
   },

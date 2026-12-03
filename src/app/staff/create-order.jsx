@@ -20,6 +20,15 @@ import {
 } from "react-native";
 
 import BackButton from "../../components/BackButton";
+import AppButton from "../../components/AppButton";
+import AppCard from "../../components/AppCard";
+import LoadingState from "../../components/LoadingState";
+
+import {
+  colors as themeColors,
+  radius as themeRadius,
+  sizes as themeSizes,
+} from "../../constants/theme";
 import { getSession } from "../../utils/auth";
 
 import {
@@ -214,7 +223,7 @@ function Section({
   children,
 }) {
   return (
-    <View style={styles.section}>
+    <AppCard style={styles.section} padding={0}>
       <View style={styles.sectionHeader}>
         <View style={styles.sectionIcon}>
           <Ionicons
@@ -238,7 +247,7 @@ function Section({
       </View>
 
       {children}
-    </View>
+    </AppCard>
   );
 }
 
@@ -1311,16 +1320,11 @@ export default function CreateOrderScreen() {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator
-          size="large"
-          color={BLUE}
-        />
-
-        <Text style={styles.loadingText}>
-          Loading order form...
-        </Text>
-      </View>
+      <LoadingState
+        title="Loading order form..."
+        description="Preparing customers, services, and payment settings."
+        fullScreen
+      />
     );
   }
 
@@ -1377,6 +1381,7 @@ export default function CreateOrderScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
       >
         {/* HEADER */}
 
@@ -1458,6 +1463,7 @@ export default function CreateOrderScreen() {
                 <TextInput
                   style={styles.searchInput}
                   placeholder="Search name, ID, or phone"
+                  accessibilityLabel="Search customers by name, ID, or phone"
                   placeholderTextColor="#94A3B8"
                   value={search}
                   onChangeText={setSearch}
@@ -1673,6 +1679,7 @@ export default function CreateOrderScreen() {
             <TextInput
               style={styles.weightTextInput}
               placeholder="0.00"
+              accessibilityLabel="Laundry weight in kilograms"
               placeholderTextColor="#94A3B8"
               keyboardType="decimal-pad"
               value={weight}
@@ -2018,6 +2025,7 @@ export default function CreateOrderScreen() {
           <TextInput
             style={styles.textArea}
             placeholder="Describe existing stains, damage, missing items, or other observations..."
+            accessibilityLabel="Laundry inspection remarks"
             placeholderTextColor="#94A3B8"
             value={inspectionRemarks}
             onChangeText={
@@ -2257,6 +2265,7 @@ export default function CreateOrderScreen() {
           <TextInput
             style={styles.textArea}
             placeholder="Enter additional notes..."
+            accessibilityLabel="Additional customer instructions"
             placeholderTextColor="#94A3B8"
             value={notes}
             onChangeText={setNotes}
@@ -2740,34 +2749,20 @@ export default function CreateOrderScreen() {
         {/* CREATE ORDER BUTTON            */}
         {/* ============================== */}
 
-        <Pressable
-          style={[
-            styles.primaryButton,
-
-            busy &&
-              styles.disabledButton,
-          ]}
-          onPress={handleCreate}
+        <AppButton
+          title="Create Order"
+          loading={saving}
+          loadingText="Creating Order..."
           disabled={busy}
-        >
-          {saving ? (
-            <ActivityIndicator
-              color={COLORS.white}
-            />
-          ) : (
-            <Ionicons
-              name="checkmark-circle-outline"
-              size={23}
-              color={COLORS.white}
-            />
-          )}
-
-          <Text style={styles.primaryButtonText}>
-            {saving
-              ? "Creating Order..."
-              : "Create Order"}
-          </Text>
-        </Pressable>
+          onPress={handleCreate}
+          icon="checkmark-circle-outline"
+          iconSize={23}
+          variant="primary"
+          size="large"
+          fullWidth
+          accessibilityLabel="Create laundry order"
+          accessibilityHint="Save the laundry order using the entered information"
+        />
 
         <Text style={styles.footerNote}>
           The order will be saved with
@@ -3083,10 +3078,10 @@ const styles = StyleSheet.create({
   // SECTIONS
 
   section: {
-    backgroundColor: COLORS.white,
-    borderRadius: 16,
+    backgroundColor: themeColors.surface,
+    borderRadius: themeRadius.lg,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: themeColors.border,
     padding: 17,
     marginBottom: 17,
   },
@@ -3149,7 +3144,9 @@ const styles = StyleSheet.create({
   },
 
   searchInput: {
+    minHeight: themeSizes.touchTarget,
     flex: 1,
+    minWidth: 0,
     color: COLORS.text,
     fontSize: 13,
     paddingVertical: 14,
@@ -3240,6 +3237,7 @@ const styles = StyleSheet.create({
   },
 
   changeButton: {
+    minHeight: themeSizes.touchTarget,
     paddingHorizontal: 10,
     paddingVertical: 8,
     backgroundColor: COLORS.white,
@@ -3257,10 +3255,11 @@ const styles = StyleSheet.create({
   // SERVICE AND INPUTS
 
   selectInput: {
-    backgroundColor: COLORS.lightGray,
+    minHeight: themeSizes.touchTarget,
+    backgroundColor: themeColors.surfaceSecondary,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: 11,
+    borderColor: themeColors.border,
+    borderRadius: themeRadius.md,
     padding: 14,
     flexDirection: "row",
     alignItems: "center",
@@ -3295,15 +3294,17 @@ const styles = StyleSheet.create({
   weightInput: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: COLORS.lightGray,
+    backgroundColor: themeColors.surfaceSecondary,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: 11,
+    borderColor: themeColors.border,
+    borderRadius: themeRadius.md,
     overflow: "hidden",
   },
 
   weightTextInput: {
+    minHeight: themeSizes.touchTarget,
     flex: 1,
+    minWidth: 0,
     color: COLORS.text,
     fontSize: 16,
     fontWeight: "600",
@@ -3326,10 +3327,10 @@ const styles = StyleSheet.create({
 
   textArea: {
     minHeight: 105,
-    backgroundColor: COLORS.lightGray,
+    backgroundColor: themeColors.surfaceSecondary,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: 11,
+    borderColor: themeColors.border,
+    borderRadius: themeRadius.md,
     padding: 13,
     color: COLORS.text,
     fontSize: 13,
@@ -3649,8 +3650,8 @@ const styles = StyleSheet.create({
 
   gcashCard: {
     borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: 13,
+    borderColor: themeColors.border,
+    borderRadius: themeRadius.md,
     backgroundColor: COLORS.background,
     padding: 15,
     marginTop: 7,
@@ -3841,7 +3842,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: BLUE,
-    borderRadius: 12,
+    borderRadius: themeRadius.md,
     padding: 17,
     marginTop: 7,
     gap: 10,
@@ -3891,6 +3892,7 @@ const styles = StyleSheet.create({
   },
 
   secondaryButton: {
+    minHeight: themeSizes.touchTarget,
     backgroundColor: COLORS.white,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -3905,6 +3907,7 @@ const styles = StyleSheet.create({
   },
 
   outlineButton: {
+    minHeight: themeSizes.touchTarget,
     backgroundColor: COLORS.background,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -3923,6 +3926,7 @@ const styles = StyleSheet.create({
   },
 
   removeButton: {
+    minHeight: themeSizes.touchTarget,
     backgroundColor: "#FEF2F2",
     borderWidth: 1,
     borderColor: "#FECACA",
@@ -3965,6 +3969,7 @@ const styles = StyleSheet.create({
   },
 
   tabButton: {
+    minHeight: themeSizes.touchTarget,
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -4110,8 +4115,8 @@ const styles = StyleSheet.create({
   savingCard: {
     width: "100%",
     maxWidth: 300,
-    backgroundColor: COLORS.white,
-    borderRadius: 17,
+    backgroundColor: themeColors.surface,
+    borderRadius: themeRadius.lg,
     padding: 25,
     alignItems: "center",
     gap: 13,

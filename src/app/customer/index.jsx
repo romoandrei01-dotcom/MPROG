@@ -11,11 +11,15 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from "react-native";
 
 import NotificationBell from "../../components/NotificationBell";
+
+import AppInput from "../../components/AppInput";
+import EmptyState from "../../components/EmptyState";
+import LoadingState from "../../components/LoadingState";
+import StatusBadge from "../../components/StatusBadge";
 
 import {
   formatBusinessDays,
@@ -74,7 +78,7 @@ const DEFAULT_BUSINESS = {
 // ========================================
 
 const money = (value) =>
-  `₱${Number(value || 0).toLocaleString("en-PH", {
+  `\u20B1${Number(value || 0).toLocaleString("en-PH", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -1094,30 +1098,7 @@ export default function CustomerTrackingScreen() {
               >
                 {/* HELP */}
 
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.helpButton,
-                    pressed &&
-                      styles.helpButtonPressed,
-                  ]}
-                  onPress={() =>
-                    router.push("/manual")
-                  }
-                  accessibilityRole="button"
-                  accessibilityLabel="Help and User Manual"
-                >
-                  <Ionicons
-                    name="help-circle-outline"
-                    size={21}
-                    color={colors.primary}
-                  />
-
-                  <Text
-                    style={styles.helpButtonText}
-                  >
-                    Help
-                  </Text>
-                </Pressable>
+                
 
                 {/* NOTIFICATION BELL */}
 
@@ -1207,38 +1188,33 @@ export default function CustomerTrackingScreen() {
                   </View>
                 ) : (
                   <>
-                    <View
-                      style={[
-                        styles.operatingStatusBadge,
-                        {
-                          backgroundColor:
-                            statusBackground,
-                        },
-                      ]}
-                    >
-                      <View
-                        style={[
-                          styles.operatingStatusDot,
-                          {
-                            backgroundColor:
-                              statusColor,
-                          },
-                        ]}
-                      />
-
-                      <Text
-                        style={[
-                          styles.operatingStatusText,
-                          {
-                            color: statusColor,
-                          },
-                        ]}
-                      >
-                        {scheduleUnavailable
+                    <StatusBadge
+                      status={
+                        scheduleUnavailable
+                          ? "Unavailable"
+                          : operatingStatus.status
+                      }
+                      label={
+                        scheduleUnavailable
                           ? "Schedule Unavailable"
-                          : operatingStatus.status}
-                      </Text>
-                    </View>
+                          : operatingStatus.status
+                      }
+                      tone={
+                        scheduleUnavailable
+                          ? "amber"
+                          : operatingStatus.isOpen
+                            ? "green"
+                            : "red"
+                      }
+                      icon={
+                        scheduleUnavailable
+                          ? "alert-circle-outline"
+                          : operatingStatus.isOpen
+                            ? "checkmark-circle-outline"
+                            : "time-outline"
+                      }
+                      size="small"
+                    />
 
                     {!scheduleUnavailable && (
                       <View style={styles.headerHours}>
@@ -1310,15 +1286,10 @@ export default function CustomerTrackingScreen() {
                   <View style={styles.innerDivider} />
 
                   {businessLoading ? (
-                    <View style={styles.businessLoadingBox}>
-                      <ActivityIndicator
-                        color={colors.primary}
-                      />
-
-                      <Text style={styles.businessLoadingText}>
-                        Loading business information...
-                      </Text>
-                    </View>
+                    <LoadingState
+                      title="Loading business information..."
+                      compact
+                    />
                   ) : businessError ? (
                     <View style={styles.businessErrorBox}>
                       <Ionicons
@@ -1444,10 +1415,8 @@ export default function CustomerTrackingScreen() {
                 Customer ID
               </Text>
 
-              <TextInput
-                style={styles.input}
+              <AppInput
                 placeholder="Example: C001"
-                placeholderTextColor="#94A3B8"
                 autoCapitalize="characters"
                 autoCorrect={false}
                 returnKeyType="search"
@@ -1455,6 +1424,7 @@ export default function CustomerTrackingScreen() {
                 onChangeText={handleIdChange}
                 onSubmitEditing={handleTrack}
                 editable={!loading}
+                accessibilityLabel="Customer ID"
               />
 
               <Pressable
@@ -1712,22 +1682,13 @@ export default function CustomerTrackingScreen() {
         }
         ListEmptyComponent={
           hasVerifiedCustomer ? (
-            <View style={styles.emptyCard}>
-              <Ionicons
-                name="receipt-outline"
-                size={42}
-                color="#94A3B8"
-              />
-
-              <Text style={styles.emptyTitle}>
-                No Laundry Orders
-              </Text>
-
-              <Text style={styles.emptyText}>
-                No laundry orders were found
-                for this customer.
-              </Text>
-            </View>
+            <EmptyState
+              type="orders"
+              title="No Laundry Orders"
+              description="No laundry orders were found for this customer."
+              icon="receipt-outline"
+              style={styles.emptyCard}
+            />
           ) : null
         }
         ListFooterComponent={

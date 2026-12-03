@@ -21,6 +21,15 @@ import {
 
 import { getSession } from "../../utils/auth";
 
+import LoadingState from "../../components/LoadingState";
+import StatusBadge from "../../components/StatusBadge";
+
+import {
+  colors as themeColors,
+  radius as themeRadius,
+  sizes as themeSizes,
+} from "../../constants/theme";
+
 import {
   canReleaseOrder,
   getCustomers,
@@ -1239,24 +1248,24 @@ export default function StaffOrdersScreen() {
               </Text>
             </View>
 
-            <View
-              style={[
-                styles.statusBadge,
-                {
-                  backgroundColor:
-                    color + "18",
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.statusBadgeText,
-                  { color },
-                ]}
-              >
-                {status}
-              </Text>
-            </View>
+            <StatusBadge
+              status={status}
+              label={status}
+              tone={
+                status === "Completed"
+                  ? "gray"
+                  : status === "Ready for Pickup"
+                    ? "green"
+                    : status === "Pending"
+                      ? "amber"
+                      : "blue"
+              }
+              size="small"
+              style={{
+                flexShrink: 1,
+                maxWidth: "50%",
+              }}
+            />
           </View>
 
           <View style={styles.divider} />
@@ -1505,16 +1514,11 @@ export default function StaffOrdersScreen() {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator
-          size="large"
-          color={C.blue}
-        />
-
-        <Text style={styles.muted}>
-          Loading laundry orders...
-        </Text>
-      </View>
+      <LoadingState
+        title="Loading laundry orders..."
+        description="Retrieving orders and processing updates."
+        fullScreen
+      />
     );
   }
 
@@ -1888,6 +1892,7 @@ export default function StaffOrdersScreen() {
               <TextInput
                 style={styles.searchInput}
                 placeholder="Search orders or customers"
+                accessibilityLabel="Search laundry orders or customers"
                 placeholderTextColor="#94A3B8"
                 value={search}
                 onChangeText={setSearch}
@@ -2170,6 +2175,7 @@ export default function StaffOrdersScreen() {
                   }
                 }}
                 placeholder="Enter order ID"
+                accessibilityLabel="Order ID for manual lookup"
                 placeholderTextColor="#94A3B8"
                 autoCorrect={false}
                 autoCapitalize="none"
@@ -2506,10 +2512,10 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexBasis: "45%",
     minWidth: "40%",
-    backgroundColor: C.white,
+    backgroundColor: themeColors.surface,
     borderWidth: 1,
-    borderColor: C.border,
-    borderRadius: 14,
+    borderColor: themeColors.border,
+    borderRadius: themeRadius.lg,
     padding: 14,
     gap: 5,
   },
@@ -2565,6 +2571,8 @@ const styles = StyleSheet.create({
 
   searchInput: {
     flex: 1,
+    minWidth: 0,
+    minHeight: themeSizes.touchTarget,
     color: C.text,
     fontSize: 14,
     paddingVertical: 14,
@@ -2679,10 +2687,10 @@ const styles = StyleSheet.create({
   },
 
   orderCard: {
-    backgroundColor: C.white,
+    backgroundColor: themeColors.surface,
     borderWidth: 1,
-    borderColor: C.border,
-    borderRadius: 15,
+    borderColor: themeColors.border,
+    borderRadius: themeRadius.lg,
     padding: 17,
     marginBottom: 14,
   },
@@ -2975,10 +2983,10 @@ const styles = StyleSheet.create({
   },
 
   emptyCard: {
-    backgroundColor: C.white,
+    backgroundColor: themeColors.surface,
     borderWidth: 1,
-    borderColor: C.border,
-    borderRadius: 14,
+    borderColor: themeColors.border,
+    borderRadius: themeRadius.lg,
     alignItems: "center",
     padding: 30,
   },

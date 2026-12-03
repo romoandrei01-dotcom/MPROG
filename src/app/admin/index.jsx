@@ -4,7 +4,6 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 
 import {
-  ActivityIndicator,
   Alert,
   Image,
   Pressable,
@@ -15,6 +14,16 @@ import {
 } from "react-native";
 
 import NotificationBell from "../../components/NotificationBell";
+
+import AppCard from "../../components/AppCard";
+import LoadingState from "../../components/LoadingState";
+import StatusBadge from "../../components/StatusBadge";
+
+import {
+  colors as themeColors,
+  radius as themeRadius,
+  sizes as themeSizes,
+} from "../../constants/theme";
 
 import { getSession } from "../../utils/auth";
 
@@ -466,16 +475,11 @@ export default function AdminDashboard() {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator
-          size="large"
-          color={colors.primary}
-        />
-
-        <Text style={styles.loadingText}>
-          Loading dashboard...
-        </Text>
-      </View>
+      <LoadingState
+        title="Loading dashboard..."
+        description="Retrieving your laundry business information."
+        fullScreen
+      />
     );
   }
 
@@ -601,36 +605,26 @@ export default function AdminDashboard() {
               </Text>
 
               {businessLoaded ? (
-                <View
-                  style={[
-                    styles.businessStatus,
-                    {
-                      backgroundColor:
-                        statusBackground,
-                    },
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.businessStatusDot,
-                      {
-                        backgroundColor:
-                          statusColor,
-                      },
-                    ]}
-                  />
-
-                  <Text
-                    style={[
-                      styles.businessStatusText,
-                      {
-                        color: statusColor,
-                      },
-                    ]}
-                  >
-                    {operatingStatus.status}
-                  </Text>
-                </View>
+                <StatusBadge
+                  status={operatingStatus.status}
+                  label={operatingStatus.status}
+                  tone={
+                    !operatingStatus.configured
+                      ? "amber"
+                      : operatingStatus.isOpen
+                        ? "green"
+                        : "red"
+                  }
+                  icon={
+                    !operatingStatus.configured
+                      ? "alert-circle-outline"
+                      : operatingStatus.isOpen
+                        ? "checkmark-circle-outline"
+                        : "time-outline"
+                  }
+                  size="small"
+                  style={{ marginTop: 12 }}
+                />
               ) : null}
             </View>
 
@@ -1184,7 +1178,12 @@ function StatCard({
   iconBackground,
 }) {
   return (
-    <View style={styles.statCard}>
+    <AppCard
+      style={styles.statCard}
+      padding={17}
+      accessible
+      accessibilityLabel={`${label}: ${value}`}
+    >
       <View
         style={[
           styles.statIcon,
@@ -1205,7 +1204,7 @@ function StatCard({
       <Text style={styles.statLabel}>
         {label}
       </Text>
-    </View>
+    </AppCard>
   );
 }
 
@@ -1551,10 +1550,10 @@ const styles = StyleSheet.create({
   // ========================================
 
   businessCard: {
-    backgroundColor: colors.white,
-    borderRadius: 19,
+    backgroundColor: themeColors.surface,
+    borderRadius: themeRadius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: themeColors.border,
     marginHorizontal: 20,
     marginBottom: 25,
     padding: 17,
@@ -1629,6 +1628,7 @@ const styles = StyleSheet.create({
 
   businessDetailContent: {
     flex: 1,
+    minWidth: 0,
     paddingTop: 2,
   },
 
@@ -1746,10 +1746,10 @@ const styles = StyleSheet.create({
 
   statCard: {
     width: "48%",
-    backgroundColor: colors.white,
+    backgroundColor: themeColors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 17,
+    borderColor: themeColors.border,
+    borderRadius: themeRadius.lg,
     padding: 17,
     marginBottom: 13,
     minHeight: 145,
@@ -1839,10 +1839,10 @@ const styles = StyleSheet.create({
   // ========================================
 
   actionCard: {
-    backgroundColor: colors.white,
+    backgroundColor: themeColors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 17,
+    borderColor: themeColors.border,
+    borderRadius: themeRadius.lg,
     padding: 16,
     marginHorizontal: 20,
     marginBottom: 13,
@@ -1878,6 +1878,7 @@ const styles = StyleSheet.create({
 
   actionTextContainer: {
     flex: 1,
+    minWidth: 0,
   },
 
   actionTitle: {
@@ -1923,10 +1924,10 @@ const styles = StyleSheet.create({
   // ========================================
 
   qrInfoCard: {
-    backgroundColor: colors.white,
+    backgroundColor: themeColors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 17,
+    borderColor: themeColors.border,
+    borderRadius: themeRadius.lg,
     marginHorizontal: 20,
     marginTop: 5,
     padding: 17,
@@ -2032,15 +2033,19 @@ const styles = StyleSheet.create({
 
   tabButton: {
     flex: 1,
+    minWidth: 0,
+    minHeight: themeSizes.touchTarget,
     alignItems: "center",
     justifyContent: "center",
+    paddingHorizontal: 1,
   },
 
   tabText: {
     color: colors.secondary,
-    fontSize: 8,
+    fontSize: 9,
     fontWeight: "600",
     marginTop: 5,
+    textAlign: "center",
   },
 
   activeTabText: {

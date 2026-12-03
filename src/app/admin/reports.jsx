@@ -16,6 +16,14 @@ import {
 } from "react-native";
 
 import BackButton from "../../components/BackButton";
+import AppCard from "../../components/AppCard";
+import LoadingState from "../../components/LoadingState";
+
+import {
+  colors as themeColors,
+  radius as themeRadius,
+  sizes as themeSizes,
+} from "../../constants/theme";
 
 import { getSession } from "../../utils/auth";
 
@@ -151,7 +159,7 @@ function Section({
   children,
 }) {
   return (
-    <View style={styles.section}>
+    <AppCard style={styles.section} padding={15}>
       <View style={styles.sectionHeading}>
         <View style={styles.sectionIcon}>
           <Ionicons
@@ -175,7 +183,7 @@ function Section({
       </View>
 
       {children}
-    </View>
+    </AppCard>
   );
 }
 
@@ -2071,6 +2079,7 @@ function Transactions({ report }) {
 
         <TextInput
           value={search}
+          accessibilityLabel="Search orders or customers"
           onChangeText={(value) => {
             setSearch(value);
             setLimit(20);
@@ -3519,16 +3528,11 @@ export default function ReportsScreen() {
 
   if (loading && !authorized) {
     return (
-      <View style={styles.centerScreen}>
-        <ActivityIndicator
-          size="large"
-          color={C.blue}
-        />
-
-        <Text style={styles.loadingText}>
-          Verifying administrator access...
-        </Text>
-      </View>
+      <LoadingState
+        title="Verifying administrator access..."
+        description="Checking your account permissions."
+        fullScreen
+      />
     );
   }
 
@@ -3580,6 +3584,7 @@ export default function ReportsScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -3618,6 +3623,7 @@ export default function ReportsScreen() {
 
                 <TextInput
                   value={startDate}
+                  accessibilityLabel="Report start date"
                   onChangeText={setStartDate}
                   placeholder="YYYY-MM-DD"
                   placeholderTextColor={C.muted}
@@ -3636,6 +3642,7 @@ export default function ReportsScreen() {
 
                 <TextInput
                   value={endDate}
+                  accessibilityLabel="Report end date"
                   onChangeText={setEndDate}
                   placeholder="YYYY-MM-DD"
                   placeholderTextColor={C.muted}
@@ -3705,16 +3712,12 @@ export default function ReportsScreen() {
         />
 
         {loading ? (
-          <View style={styles.loadingCard}>
-            <ActivityIndicator
-              size="large"
-              color={C.blue}
-            />
-
-            <Text style={styles.loadingText}>
-              Generating business analytics...
-            </Text>
-          </View>
+          <LoadingState
+            title="Generating business analytics..."
+            description="Preparing reports and performance data."
+            bordered
+            style={styles.loadingCard}
+          />
         ) : report ? (
           <>
             <View style={styles.sectionTabs}>
@@ -3903,10 +3906,10 @@ const styles = StyleSheet.create({
   },
 
   section: {
-    backgroundColor: C.white,
+    backgroundColor: themeColors.surface,
     borderWidth: 1,
-    borderColor: C.border,
-    borderRadius: 18,
+    borderColor: themeColors.border,
+    borderRadius: themeRadius.lg,
     padding: 15,
     marginBottom: 14,
   },
@@ -4195,9 +4198,9 @@ const styles = StyleSheet.create({
 
   recordCard: {
     borderWidth: 1,
-    borderColor: C.border,
-    borderRadius: 13,
-    backgroundColor: C.white,
+    borderColor: themeColors.border,
+    borderRadius: themeRadius.md,
+    backgroundColor: themeColors.surface,
     padding: 12,
     marginBottom: 12,
   },
@@ -4228,6 +4231,8 @@ const styles = StyleSheet.create({
   },
 
   searchInput: {
+    minHeight: themeSizes.touchTarget,
+    minWidth: 0,
     flex: 1,
     color: C.dark,
     fontSize: 13,
@@ -4257,10 +4262,11 @@ const styles = StyleSheet.create({
   },
 
   input: {
+    minHeight: themeSizes.inputHeight,
     backgroundColor: C.bg,
     borderWidth: 1,
-    borderColor: C.border,
-    borderRadius: 10,
+    borderColor: themeColors.border,
+    borderRadius: themeRadius.md,
     paddingHorizontal: 12,
     paddingVertical: 12,
     fontSize: 13,
@@ -4275,8 +4281,8 @@ const styles = StyleSheet.create({
 
   loadingCard: {
     padding: 35,
-    backgroundColor: C.white,
-    borderRadius: 16,
+    backgroundColor: themeColors.surface,
+    borderRadius: themeRadius.lg,
     alignItems: "center",
     marginBottom: 15,
   },
@@ -4649,10 +4655,10 @@ const pdfExportStyles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     padding: 13,
-    backgroundColor: C.white,
+    backgroundColor: themeColors.surface,
     borderWidth: 1,
-    borderColor: C.border,
-    borderRadius: 13,
+    borderColor: themeColors.border,
+    borderRadius: themeRadius.md,
   },
 
   actionIcon: {

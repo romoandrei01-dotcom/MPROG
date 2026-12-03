@@ -8,7 +8,6 @@ import {
 } from "react";
 
 import {
-    ActivityIndicator,
     Pressable,
     RefreshControl,
     ScrollView,
@@ -19,6 +18,14 @@ import {
 } from "react-native";
 
 import BackButton from "../../components/BackButton";
+import AppCard from "../../components/AppCard";
+import LoadingState from "../../components/LoadingState";
+
+import {
+  colors as themeColors,
+  radius as themeRadius,
+  sizes as themeSizes,
+} from "../../constants/theme";
 import { getSession } from "../../utils/auth";
 
 import {
@@ -152,7 +159,7 @@ function Section({
   children,
 }) {
   return (
-    <View style={styles.section}>
+    <AppCard style={styles.section} padding={16}>
       <View style={styles.sectionHeader}>
         <View style={styles.sectionIcon}>
           <Ionicons
@@ -176,7 +183,7 @@ function Section({
       </View>
 
       {children}
-    </View>
+    </AppCard>
   );
 }
 
@@ -1592,16 +1599,11 @@ export default function AdminFeedbackScreen() {
 
   if (loading && !dashboard) {
     return (
-      <View style={styles.centerScreen}>
-        <ActivityIndicator
-          size="large"
-          color={C.blue}
-        />
-
-        <Text style={styles.loadingText}>
-          Loading customer feedback...
-        </Text>
-      </View>
+      <LoadingState
+        title="Loading customer feedback..."
+        description="Preparing customer satisfaction information."
+        fullScreen
+      />
     );
   }
 
@@ -1718,6 +1720,7 @@ export default function AdminFeedbackScreen() {
           styles.content
         }
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -1810,6 +1813,7 @@ export default function AdminFeedbackScreen() {
 
                 <TextInput
                   value={filters.search}
+                  accessibilityLabel="Search customer feedback"
                   onChangeText={(value) =>
                     updateFilter(
                       "search",
@@ -2016,16 +2020,12 @@ export default function AdminFeedbackScreen() {
         {/* DASHBOARD CONTENT */}
 
         {loading ? (
-          <View style={styles.loadingCard}>
-            <ActivityIndicator
-              size="small"
-              color={C.blue}
-            />
-
-            <Text style={styles.loadingText}>
-              Updating feedback analytics...
-            </Text>
-          </View>
+          <LoadingState
+            title="Updating feedback analytics..."
+            description="Retrieving feedback for the selected filters."
+            bordered
+            style={styles.loadingCard}
+          />
         ) : dashboard ? (
           <>
             <View style={styles.sectionTabs}>
@@ -2268,10 +2268,10 @@ const styles = StyleSheet.create({
   },
 
   section: {
-    backgroundColor: C.white,
-    borderRadius: 17,
+    backgroundColor: themeColors.surface,
+    borderRadius: themeRadius.lg,
     borderWidth: 1,
-    borderColor: C.border,
+    borderColor: themeColors.border,
     padding: 16,
     marginBottom: 15,
   },
@@ -2364,6 +2364,8 @@ const styles = StyleSheet.create({
   },
 
   searchInput: {
+    minHeight: themeSizes.touchTarget,
+    minWidth: 0,
     flex: 1,
     fontSize: 13,
     color: C.dark,
@@ -2642,11 +2644,11 @@ const styles = StyleSheet.create({
 
   feedbackCard: {
     borderWidth: 1,
-    borderColor: C.gray,
-    borderRadius: 14,
+    borderColor: themeColors.borderLight,
+    borderRadius: themeRadius.md,
     padding: 13,
     marginBottom: 12,
-    backgroundColor: C.white,
+    backgroundColor: themeColors.surface,
   },
 
   feedbackHeader: {
@@ -2772,10 +2774,10 @@ const styles = StyleSheet.create({
   },
 
   serviceCard: {
-    backgroundColor: "#F8FAFC",
+    backgroundColor: themeColors.surfaceSecondary,
     borderWidth: 1,
-    borderColor: C.gray,
-    borderRadius: 14,
+    borderColor: themeColors.borderLight,
+    borderRadius: themeRadius.md,
     padding: 14,
     marginBottom: 12,
     gap: 10,
@@ -2882,8 +2884,8 @@ const styles = StyleSheet.create({
 
   trendCard: {
     borderWidth: 1,
-    borderColor: C.gray,
-    borderRadius: 12,
+    borderColor: themeColors.borderLight,
+    borderRadius: themeRadius.md,
     padding: 13,
     marginBottom: 11,
   },
@@ -2938,8 +2940,8 @@ const styles = StyleSheet.create({
   },
 
   loadingCard: {
-    backgroundColor: C.white,
-    borderRadius: 14,
+    backgroundColor: themeColors.surface,
+    borderRadius: themeRadius.lg,
     padding: 25,
     alignItems: "center",
     gap: 10,

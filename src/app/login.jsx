@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -69,7 +70,7 @@ export default function LoginScreen() {
       }
     } catch (err) {
       setError(
-        err.message || "Unable to sign in."
+        err?.message || "Unable to sign in."
       );
     } finally {
       setLoading(false);
@@ -97,10 +98,17 @@ export default function LoginScreen() {
         {/* HEADER */}
 
         <View style={styles.header}>
+
+          {/* ORIGINAL WASHTRACK LOGO */}
+
           <View style={styles.logo}>
-            <Text style={styles.logoText}>
-              W
-            </Text>
+            <Image
+              source={require("../../assets/images/washtrack-logo.png")}
+              style={styles.logoImage}
+              resizeMode="contain"
+              accessible={true}
+              accessibilityLabel="WashTrack Logo"
+            />
           </View>
 
           <Text style={styles.appName}>
@@ -249,9 +257,7 @@ export default function LoginScreen() {
             status without signing in.
           </Text>
 
-          {/* ====================================
-              HELP AND USER MANUAL LINK
-          ==================================== */}
+          {/* HELP AND USER MANUAL LINK */}
 
           <Pressable
             style={({ pressed }) => [
@@ -317,20 +323,24 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 36,
   },
 
+  // ========================================
+  // ORIGINAL WASHTRACK LOGO
+  // ========================================
+
   logo: {
-    width: 76,
-    height: 76,
+    width: 100,
+    height: 100,
     borderRadius: 24,
     backgroundColor: colors.white,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 16,
+    overflow: "hidden",
   },
 
-  logoText: {
-    fontSize: 43,
-    fontWeight: "900",
-    color: colors.primary,
+  logoImage: {
+    width: 90,
+    height: 90,
   },
 
   appName: {

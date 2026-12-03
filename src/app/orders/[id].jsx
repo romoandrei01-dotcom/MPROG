@@ -1,4 +1,4 @@
-﻿import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import * as FileSystem from "expo-file-system/legacy";
 import * as ImagePicker from "expo-image-picker";
@@ -63,6 +63,16 @@ import {
   updateOrderStatus,
   verifyGCashPayment,
 } from "../../utils/storage";
+
+import AppCard from "../../components/AppCard";
+import LoadingState from "../../components/LoadingState";
+import SharedStatusBadge from "../../components/StatusBadge";
+
+import {
+  colors as themeColors,
+  radius as themeRadius,
+  sizes as themeSizes,
+} from "../../constants/theme";
 
 // ========================================
 // THEME
@@ -317,7 +327,7 @@ function DetailRow({ icon, label, value }) {
 
 function Section({ title, icon, children }) {
   return (
-    <View style={styles.card}>
+    <AppCard style={styles.card} padding={16}>
       <View style={styles.sectionHeader}>
         {icon && (
           <Ionicons name={icon} size={21} color={C.blue} />
@@ -327,7 +337,7 @@ function Section({ title, icon, children }) {
       </View>
 
       {children}
-    </View>
+    </AppCard>
   );
 }
 
@@ -381,24 +391,25 @@ function ActionButton({
 }
 
 function StatusBadge({ value, color }) {
-  return (
-    <View
-      style={[
-        styles.badge,
-        { backgroundColor: color + "18" },
-      ]}
-    >
-      <View
-        style={[
-          styles.badgeDot,
-          { backgroundColor: color },
-        ]}
-      />
+  const tone =
+    color === C.green
+      ? "green"
+      : color === C.amber
+        ? "amber"
+        : color === C.red
+          ? "red"
+          : color === C.blue
+            ? "blue"
+            : undefined;
 
-      <Text style={[styles.badgeText, { color }]}>
-        {value}
-      </Text>
-    </View>
+  return (
+    <SharedStatusBadge
+      status={value}
+      label={value || "Unknown"}
+      tone={tone}
+      size="small"
+      accessibilityLabel={`Status: ${value || "Unknown"}`}
+    />
   );
 }
 
@@ -1627,7 +1638,7 @@ function PaymentManagement({
               value={cashAmount}
               onChangeText={setCashAmount}
               keyboardType="decimal-pad"
-              placeholder="0.00"
+              placeholder="0.00" accessibilityLabel="Cash received in Philippine pesos"
               placeholderTextColor={C.muted}
               editable={!disabled}
             />
@@ -1730,7 +1741,7 @@ function PaymentManagement({
                   style={styles.input}
                   value={reference}
                   onChangeText={setReference}
-                  placeholder="Enter GCash reference number"
+                  placeholder="Enter GCash reference number" accessibilityLabel="GCash transaction reference number"
                   placeholderTextColor={C.muted}
                   keyboardType="number-pad"
                   editable={!disabled}
@@ -1943,7 +1954,7 @@ function PaymentManagement({
                 style={[styles.input, styles.multiline]}
                 value={rejectReason}
                 onChangeText={setRejectReason}
-                placeholder="Explain why the payment is being rejected..."
+                placeholder="Explain why the payment is being rejected..." accessibilityLabel="Reason for payment rejection"
                 placeholderTextColor={C.muted}
                 multiline
                 editable={!disabled}
@@ -2699,13 +2710,11 @@ setBusinessProfile(business);
 
   if (loading) {
     return (
-      <View style={styles.centerScreen}>
-        <ActivityIndicator size="large" color={C.blue} />
-
-        <Text style={styles.loadingText}>
-          Loading order details...
-        </Text>
-      </View>
+      <LoadingState
+        title="Loading order details..."
+        description="Preparing order information, payment records, and activity history."
+        fullScreen
+      />
     );
   }
 
@@ -2868,6 +2877,7 @@ setBusinessProfile(business);
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
       >
         {/* ORDER SUMMARY */}
@@ -3579,7 +3589,7 @@ setBusinessProfile(business);
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>Release Laundry</Text>
-            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 12 }}>
+            <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ gap: 12 }}>
               <Text style={styles.description}>Order #{order.id} • {customer?.name || order.customerId}</Text>
               <Text style={styles.description}>Customer ID: {order.customerId}</Text>
               <Text style={styles.description}>Service: {service?.name || order.serviceId}</Text>
@@ -3593,7 +3603,7 @@ setBusinessProfile(business);
               {collectorType === "Customer" ? (
                 <Text style={styles.description}>Collector: {customer?.name || "Registered customer"}</Text>
               ) : (
-                <TextInput style={styles.input} placeholder="Representative's full name" value={collectorName}
+                <TextInput style={styles.input} placeholder="Representative's full name" accessibilityLabel="Authorized representative full name" value={collectorName}
                   maxLength={150} editable={!saving} onChangeText={value => { setCollectorName(value); setHandoverConfirmed(false); }} />
               )}
               {qrVerified ? (
@@ -3608,7 +3618,7 @@ setBusinessProfile(business);
                   disabled={saving} onPress={() => { setVerificationMethod(method); setHandoverConfirmed(false); }} />
               ))}
               <Text style={styles.description}>Confirm the collector in person. A QR ticket identifies the order, not the collector.</Text>
-              <TextInput style={styles.input} placeholder="Remarks (optional)" value={releaseRemarks}
+              <TextInput style={styles.input} placeholder="Remarks (optional)" accessibilityLabel="Optional laundry release remarks" value={releaseRemarks}
                 onChangeText={setReleaseRemarks} maxLength={500} multiline editable={!saving} />
               <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: handoverConfirmed }}
                 disabled={saving} onPress={() => setHandoverConfirmed(v => !v)}
@@ -3661,6 +3671,7 @@ setBusinessProfile(business);
 
             <ScrollView
               keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{ gap: 10 }}
             >
@@ -3805,6 +3816,7 @@ setBusinessProfile(business);
 
             <ScrollView
               keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{ gap: 10 }}
             >
@@ -3821,7 +3833,7 @@ setBusinessProfile(business);
                 style={[styles.input, styles.multiline]}
                 value={delayReason}
                 onChangeText={setDelayReason}
-                placeholder="Enter reason for the delay..."
+                placeholder="Enter reason for the delay..." accessibilityLabel="Reason for laundry processing delay"
                 placeholderTextColor={C.muted}
                 multiline
                 editable={!saving}
@@ -4046,10 +4058,10 @@ const styles = StyleSheet.create({
   },
 
   iconButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: C.bg,
+    width: themeSizes.touchTarget,
+    height: themeSizes.touchTarget,
+    borderRadius: themeRadius.md,
+    backgroundColor: themeColors.primarySoft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -4139,10 +4151,10 @@ const styles = StyleSheet.create({
   },
 
   card: {
-    backgroundColor: C.white,
+    backgroundColor: themeColors.surface,
     borderWidth: 1,
-    borderColor: C.border,
-    borderRadius: 18,
+    borderColor: themeColors.border,
+    borderRadius: themeRadius.lg,
     padding: 16,
     gap: 12,
   },
@@ -4175,6 +4187,7 @@ const styles = StyleSheet.create({
   },
 
   detailContent: {
+    minWidth: 0,
     flex: 1,
     gap: 4,
   },
@@ -4206,7 +4219,7 @@ const styles = StyleSheet.create({
 
   actionButton: {
     minHeight: 46,
-    borderRadius: 12,
+    borderRadius: themeRadius.md,
     borderWidth: 1,
     paddingHorizontal: 15,
     paddingVertical: 12,
@@ -4309,14 +4322,14 @@ const styles = StyleSheet.create({
   },
 
   input: {
-    minHeight: 49,
-    borderRadius: 12,
+    minHeight: themeSizes.inputHeight,
+    borderRadius: themeRadius.md,
     borderWidth: 1,
-    borderColor: C.border,
+    borderColor: themeColors.border,
     paddingHorizontal: 13,
     paddingVertical: 12,
     color: C.text,
-    backgroundColor: C.bg,
+    backgroundColor: themeColors.primarySoft,
     fontSize: 14,
   },
 
@@ -4765,7 +4778,7 @@ const styles = StyleSheet.create({
 
   photoCard: {
     borderWidth: 1,
-    borderColor: C.border,
+    borderColor: themeColors.border,
     borderRadius: 14,
     padding: 13,
     gap: 10,
@@ -4848,7 +4861,7 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 450,
     maxHeight: "90%",
-    backgroundColor: C.white,
+    backgroundColor: themeColors.surface,
     borderRadius: 22,
     padding: 20,
     gap: 12,
@@ -4874,10 +4887,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
     padding: 14,
-    backgroundColor: C.bg,
+    backgroundColor: themeColors.primarySoft,
     borderWidth: 1,
-    borderColor: C.border,
-    borderRadius: 12,
+    borderColor: themeColors.border,
+    borderRadius: themeRadius.md,
     marginVertical: 6,
   },
 
