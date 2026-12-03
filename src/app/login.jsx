@@ -1,4 +1,5 @@
 
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
@@ -10,9 +11,14 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  View
+  View,
 } from "react-native";
+
 import { login } from "../utils/auth";
+
+// ========================================
+// COLORS
+// ========================================
 
 const colors = {
   primary: "#2563EB",
@@ -24,6 +30,10 @@ const colors = {
   border: "#BFDBFE",
 };
 
+// ========================================
+// LOGIN SCREEN
+// ========================================
+
 export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,7 +41,13 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // ========================================
+  // HANDLE LOGIN
+  // ========================================
+
   const handleLogin = async () => {
+    if (loading) return;
+
     if (!email.trim() || !password.trim()) {
       setError("Please enter your email and password.");
       return;
@@ -41,7 +57,10 @@ export default function LoginScreen() {
     setError("");
 
     try {
-      const session = await login(email.trim(), password);
+      const session = await login(
+        email.trim(),
+        password
+      );
 
       if (session.role === "admin") {
         router.replace("/admin");
@@ -49,40 +68,66 @@ export default function LoginScreen() {
         router.replace("/staff");
       }
     } catch (err) {
-      setError(err.message || "Unable to sign in.");
+      setError(
+        err.message || "Unable to sign in."
+      );
     } finally {
       setLoading(false);
     }
   };
 
+  // ========================================
+  // MAIN SCREEN
+  // ========================================
+
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior={
+        Platform.OS === "ios"
+          ? "padding"
+          : undefined
+      }
     >
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
+        {/* HEADER */}
+
         <View style={styles.header}>
           <View style={styles.logo}>
-            <Text style={styles.logoText}>W</Text>
+            <Text style={styles.logoText}>
+              W
+            </Text>
           </View>
 
-          <Text style={styles.appName}>WashTrack</Text>
+          <Text style={styles.appName}>
+            WashTrack
+          </Text>
+
           <Text style={styles.headerSubtitle}>
             Laundry Management System
           </Text>
         </View>
 
+        {/* LOGIN FORM */}
+
         <View style={styles.formCard}>
-          <Text style={styles.title}>Welcome Back</Text>
+          <Text style={styles.title}>
+            Welcome Back
+          </Text>
 
           <Text style={styles.subtitle}>
             Sign in to manage your laundry operations.
           </Text>
 
-          <Text style={styles.label}>Email Address</Text>
+          {/* EMAIL ADDRESS */}
+
+          <Text style={styles.label}>
+            Email Address
+          </Text>
 
           <TextInput
             style={styles.input}
@@ -92,13 +137,18 @@ export default function LoginScreen() {
             autoCapitalize="none"
             autoCorrect={false}
             value={email}
+            editable={!loading}
             onChangeText={(value) => {
               setEmail(value);
               setError("");
             }}
           />
 
-          <Text style={styles.label}>Password</Text>
+          {/* PASSWORD */}
+
+          <Text style={styles.label}>
+            Password
+          </Text>
 
           <View style={styles.passwordContainer}>
             <TextInput
@@ -106,7 +156,10 @@ export default function LoginScreen() {
               placeholder="Enter your password"
               placeholderTextColor="#94A3B8"
               secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              autoCorrect={false}
               value={password}
+              editable={!loading}
               onChangeText={(value) => {
                 setPassword(value);
                 setError("");
@@ -115,7 +168,15 @@ export default function LoginScreen() {
             />
 
             <Pressable
-              onPress={() => setShowPassword(!showPassword)}
+              onPress={() =>
+                setShowPassword(!showPassword)
+              }
+              accessibilityRole="button"
+              accessibilityLabel={
+                showPassword
+                  ? "Hide password"
+                  : "Show password"
+              }
             >
               <Text style={styles.showText}>
                 {showPassword ? "Hide" : "Show"}
@@ -123,9 +184,15 @@ export default function LoginScreen() {
             </Pressable>
           </View>
 
+          {/* ERROR MESSAGE */}
+
           {error ? (
-            <Text style={styles.errorText}>{error}</Text>
+            <Text style={styles.errorText}>
+              {error}
+            </Text>
           ) : null}
+
+          {/* SIGN IN BUTTON */}
 
           <Pressable
             style={[
@@ -134,9 +201,13 @@ export default function LoginScreen() {
             ]}
             onPress={handleLogin}
             disabled={loading}
+            accessibilityRole="button"
+            accessibilityLabel="Sign In"
           >
             {loading ? (
-              <ActivityIndicator color={colors.white} />
+              <ActivityIndicator
+                color={colors.white}
+              />
             ) : (
               <Text style={styles.loginButtonText}>
                 Sign In
@@ -144,25 +215,70 @@ export default function LoginScreen() {
             )}
           </Pressable>
 
+          {/* DIVIDER */}
+
           <View style={styles.dividerRow}>
             <View style={styles.divider} />
-            <Text style={styles.dividerText}>OR</Text>
+
+            <Text style={styles.dividerText}>
+              OR
+            </Text>
+
             <View style={styles.divider} />
           </View>
 
+          {/* CUSTOMER TRACKING BUTTON */}
+
           <Pressable
             style={styles.trackingButton}
-            onPress={() => router.push("/customer")}
+            onPress={() =>
+              router.push("/customer")
+            }
+            accessibilityRole="button"
+            accessibilityLabel="Track Your Laundry"
           >
             <Text style={styles.trackingButtonText}>
               Track Your Laundry
             </Text>
           </Pressable>
 
+          {/* CUSTOMER TRACKING HINT */}
+
           <Text style={styles.trackingHint}>
-            Customers can check their laundry status without signing in.
+            Customers can check their laundry
+            status without signing in.
           </Text>
+
+          {/* ====================================
+              HELP AND USER MANUAL LINK
+          ==================================== */}
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.manualLink,
+              pressed && styles.manualLinkPressed,
+            ]}
+            onPress={() =>
+              router.push("/manual")
+            }
+            disabled={loading}
+            accessibilityRole="link"
+            accessibilityLabel="Help and User Manual"
+            accessibilityHint="Opens the WashTrack user guide"
+          >
+            <Ionicons
+              name="book-outline"
+              size={17}
+              color={colors.primary}
+            />
+
+            <Text style={styles.manualLinkText}>
+              Help & User Manual
+            </Text>
+          </Pressable>
         </View>
+
+        {/* FOOTER */}
 
         <Text style={styles.footer}>
           WashTrack Laundry Management System
@@ -172,15 +288,25 @@ export default function LoginScreen() {
   );
 }
 
+// ========================================
+// STYLES
+// ========================================
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
   },
+
   scrollContent: {
     flexGrow: 1,
     paddingBottom: 30,
   },
+
+  // ========================================
+  // HEADER
+  // ========================================
+
   header: {
     backgroundColor: colors.primary,
     paddingTop: 75,
@@ -190,6 +316,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 36,
     borderBottomRightRadius: 36,
   },
+
   logo: {
     width: 76,
     height: 76,
@@ -199,21 +326,29 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 16,
   },
+
   logoText: {
     fontSize: 43,
     fontWeight: "900",
     color: colors.primary,
   },
+
   appName: {
     color: colors.white,
     fontSize: 31,
     fontWeight: "800",
   },
+
   headerSubtitle: {
     color: "#DBEAFE",
     fontSize: 14,
     marginTop: 7,
   },
+
+  // ========================================
+  // LOGIN FORM
+  // ========================================
+
   formCard: {
     backgroundColor: colors.white,
     borderRadius: 24,
@@ -223,24 +358,28 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#DBEAFE",
   },
+
   title: {
     fontSize: 25,
     fontWeight: "800",
     color: colors.text,
     marginBottom: 7,
   },
+
   subtitle: {
     color: colors.secondary,
     fontSize: 14,
     lineHeight: 21,
     marginBottom: 26,
   },
+
   label: {
     fontSize: 14,
     fontWeight: "700",
     color: colors.text,
     marginBottom: 9,
   },
+
   input: {
     borderWidth: 1,
     borderColor: colors.border,
@@ -252,6 +391,11 @@ const styles = StyleSheet.create({
     color: colors.text,
     marginBottom: 19,
   },
+
+  // ========================================
+  // PASSWORD
+  // ========================================
+
   passwordContainer: {
     borderWidth: 1,
     borderColor: colors.border,
@@ -262,23 +406,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     marginBottom: 16,
   },
+
   passwordInput: {
     flex: 1,
     height: 52,
     fontSize: 15,
     color: colors.text,
   },
+
   showText: {
     color: colors.primary,
     fontWeight: "700",
     fontSize: 13,
     marginLeft: 10,
   },
+
+  // ========================================
+  // ERROR MESSAGE
+  // ========================================
+
   errorText: {
     color: "#DC2626",
     fontSize: 13,
     marginBottom: 15,
   },
+
+  // ========================================
+  // SIGN IN BUTTON
+  // ========================================
+
   loginButton: {
     backgroundColor: colors.primary,
     height: 52,
@@ -287,30 +443,44 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 7,
   },
+
   loginButtonText: {
     color: colors.white,
     fontSize: 16,
     fontWeight: "800",
   },
+
   disabled: {
     opacity: 0.6,
   },
+
+  // ========================================
+  // DIVIDER
+  // ========================================
+
   dividerRow: {
     flexDirection: "row",
     alignItems: "center",
     marginVertical: 24,
   },
+
   divider: {
     flex: 1,
     height: 1,
     backgroundColor: "#E2E8F0",
   },
+
   dividerText: {
     color: colors.secondary,
     fontSize: 12,
     marginHorizontal: 15,
     fontWeight: "600",
   },
+
+  // ========================================
+  // CUSTOMER TRACKING
+  // ========================================
+
   trackingButton: {
     borderWidth: 1.5,
     borderColor: colors.primary,
@@ -319,11 +489,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+
   trackingButtonText: {
     color: colors.primary,
     fontSize: 15,
     fontWeight: "700",
   },
+
   trackingHint: {
     color: colors.secondary,
     fontSize: 12,
@@ -331,6 +503,37 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     marginTop: 14,
   },
+
+  // ========================================
+  // HELP AND USER MANUAL LINK
+  // ========================================
+
+  manualLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    alignSelf: "center",
+    gap: 7,
+    marginTop: 12,
+    minHeight: 44,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+  },
+
+  manualLinkPressed: {
+    opacity: 0.6,
+  },
+
+  manualLinkText: {
+    color: colors.primary,
+    fontSize: 13,
+    fontWeight: "600",
+  },
+
+  // ========================================
+  // FOOTER
+  // ========================================
+
   footer: {
     color: colors.secondary,
     textAlign: "center",
