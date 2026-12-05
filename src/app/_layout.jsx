@@ -1,3 +1,4 @@
+
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import {
@@ -6,6 +7,10 @@ import {
   useEffect,
   useState,
 } from "react";
+import {
+  ActivityIndicator,
+  View,
+} from "react-native";
 
 import { getSession } from "../utils/auth";
 
@@ -42,10 +47,7 @@ export default function RootLayout() {
           setSession(currentSession);
         }
       } catch (error) {
-        console.error(
-          "Session loading error:",
-          error
-        );
+        console.error("Session loading error:", error);
 
         if (mounted) {
           setSession(null);
@@ -65,6 +67,51 @@ export default function RootLayout() {
   }, []);
 
   // ========================================
+  // REFRESH SESSION
+  // ========================================
+
+  const refreshSession = async () => {
+    const currentSession = await getSession();
+    setSession(currentSession);
+    return currentSession;
+  };
+
+  // ========================================
+  // ROLE-BASED ACCESS CONTROL
+  // ========================================
+
+  const role = String(session?.role || "").toLowerCase();
+
+  const isAdmin = role === "admin";
+  const isStaff = role === "staff";
+  const isCustomer = role === "customer";
+
+  const isAuthenticated =
+    !!session && (isAdmin || isStaff || isCustomer);
+
+  // ========================================
+  // LOADING SCREEN
+  // ========================================
+
+  if (loading) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "center",
+          alignItems: "center",
+          backgroundColor: "#EFF6FF",
+        }}
+      >
+        <ActivityIndicator
+          size="large"
+          color="#2563EB"
+        />
+      </View>
+    );
+  }
+
+  // ========================================
   // APPLICATION ROUTES
   // ========================================
 
@@ -73,7 +120,12 @@ export default function RootLayout() {
       value={{
         session,
         setSession,
+        refreshSession,
         loading,
+        isAuthenticated,
+        isAdmin,
+        isStaff,
+        isCustomer,
       }}
     >
       <StatusBar style="dark" />
@@ -86,101 +138,71 @@ export default function RootLayout() {
           },
         }}
       >
-        {/* ==================================
-            PUBLIC SCREENS
-        ================================== */}
+        {/* PUBLIC SCREENS */}
 
-        <Stack.Screen
-          name="index"
-        />
+        <Stack.Screen name="index" />
 
-        <Stack.Screen
-          name="login"
-        />
+        <Stack.Screen name="manual" />
 
-        <Stack.Screen
-          name="manual"
-        />
+        {/* LOGIN SCREEN */}
 
-        {/* ==================================
-            STAFF SCREENS
-        ================================== */}
+        <Stack.Protected guard={!isAuthenticated}>
+          <Stack.Screen name="login" />
+        </Stack.Protected>
 
-        <Stack.Screen
-          name="staff/index"
-        />
+        {/* STAFF ONLY SCREENS */}
 
-        <Stack.Screen
-          name="staff/customers"
-        />
+        <Stack.Protected guard={isStaff}>
+          <Stack.Screen name="staff/index" />
+        </Stack.Protected>
 
-        <Stack.Screen
-          name="staff/create-order"
-        />
+        {/* STAFF AND ADMIN SCREENS */}
 
-        <Stack.Screen
-          name="staff/orders"
-        />
+        <Stack.Protected guard={isStaff || isAdmin}>
+          <Stack.Screen name="staff/customers" />
 
-        {/* STAFF AND ADMIN QR SCANNER */}
+          <Stack.Screen name="staff/create-order" />
 
-        <Stack.Screen
-          name="staff/scan-order"
-          options={{
-            headerShown: false,
-            presentation: "card",
-            animation: "slide_from_right",
-            gestureEnabled: true,
-          }}
-        />
+          <Stack.Screen name="staff/orders" />
 
-        {/* ==================================
-            ADMIN SCREENS
-        ================================== */}
+          <Stack.Screen
+            name="staff/scan-order"
+            options={{
+              headerShown: false,
+              presentation: "card",
+              animation: "slide_from_right",
+              gestureEnabled: true,
+            }}
+          />
 
-        <Stack.Screen
-          name="admin/index"
-        />
+          <Stack.Screen name="orders/[id]" />
+        </Stack.Protected>
 
-        <Stack.Screen
-          name="admin/services"
-        />
+        {/* ADMIN ONLY SCREENS */}
 
-        <Stack.Screen
-          name="admin/staff"
-        />
+        <Stack.Protected guard={isAdmin}>
+          <Stack.Screen name="admin/index" />
 
-        <Stack.Screen
-          name="admin/reports"
-        />
+          <Stack.Screen name="admin/services" />
 
-        {/* ==================================
-            CUSTOMER SCREENS
-        ================================== */}
+          <Stack.Screen name="admin/staff" />
 
-        <Stack.Screen
-          name="customer/index"
-        />
+          <Stack.Screen name="admin/reports" />
+        </Stack.Protected>
 
-        <Stack.Screen
-          name="customer/orders/[id]"
-        />
+        {/* CUSTOMER ONLY SCREENS */}
 
-        {/* ==================================
-            SHARED ORDER DETAILS
-        ================================== */}
+        <Stack.Protected guard={isCustomer}>
+          <Stack.Screen name="customer/index" />
 
-        <Stack.Screen
-          name="orders/[id]"
-        />
+          <Stack.Screen name="customer/orders/[id]" />
+        </Stack.Protected>
 
-        {/* ==================================
-            SHARED SETTINGS
-        ================================== */}
+        {/* AUTHENTICATED SETTINGS */}
 
-        <Stack.Screen
-          name="settings"
-        />
+        <Stack.Protected guard={isAuthenticated}>
+          <Stack.Screen name="settings" />
+        </Stack.Protected>
       </Stack>
     </AuthContext.Provider>
   );
