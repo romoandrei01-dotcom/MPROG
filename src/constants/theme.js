@@ -1,54 +1,186 @@
-//colors
-
+// ========================================
+// WASHTRACK DESIGN SYSTEM
+// ========================================
 
 export const colors = {
- primary: "#0F766E",
- primaryDark: "#115E59",
- primaryLight: "#CCFBF1",
+  // BRAND
+  primary: "#2563EB",
+  primaryDark: "#1D4ED8",
+  primaryLight: "#DBEAFE",
+  primarySoft: "#EFF6FF",
 
+  // ACCENT
+  accent: "#F59E0B",
+  accentLight: "#FEF3C7",
 
- accent: "#F59E0B",
- accentLight: "#FEF3C7",
+  // BACKGROUNDS
+  background: "#EFF6FF",
+  surface: "#FFFFFF",
+  surfaceSecondary: "#F8FAFC",
+  surfaceMuted: "#F1F5F9",
 
+  // TEXT
+  text: "#0F172A",
+  textSecondary: "#64748B",
+  textMuted: "#64748B",
+  textDisabled: "#94A3B8",
 
- background: "#F8FAFC",
- surface: "#FFFFFF",
+  // BORDERS
+  border: "#BFDBFE",
+  borderLight: "#E2E8F0",
+  borderStrong: "#93C5FD",
 
+  // SUCCESS
+  success: "#059669",
+  successDark: "#047857",
+  successLight: "#D1FAE5",
 
- text: "#0F172A",
- textSecondary: "#64748B",
- textMuted: "#94A3B8",
+  // WARNING
+  warning: "#D97706",
+  warningDark: "#B45309",
+  warningLight: "#FEF3C7",
 
+  // ERROR
+  danger: "#DC2626",
+  dangerDark: "#B91C1C",
+  dangerLight: "#FEE2E2",
 
- border: "#E2E8F0",
+  // INFORMATION
+  info: "#2563EB",
+  infoLight: "#DBEAFE",
 
-
- success: "#16A34A",
- successLight: "#DCFCE7",
-
-
- danger: "#DC2626",
- dangerLight: "#FEE2E2",
-
-
- white: "#FFFFFF",
+  // NEUTRAL
+  white: "#FFFFFF",
+  black: "#000000",
+  transparent: "transparent",
+  overlay: "rgba(15, 23, 42, 0.5)",
 };
 
+// ========================================
+// SPACING
+// ========================================
 
-//spacing
 export const spacing = {
- xs: 4,
- sm: 8,
- md: 16,
- lg: 24,
- xl: 32,
+  xxs: 2,
+  xs: 4,
+  sm: 8,
+  smd: 12,
+  md: 16,
+  mlg: 20,
+  lg: 24,
+  xl: 32,
+  xxl: 40,
+  xxxl: 48,
 };
 
+// ========================================
+// BORDER RADIUS
+// ========================================
 
-//radius
 export const radius = {
- sm: 8,
- md: 12,
- lg: 18,
- xl: 24,
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 18,
+  xl: 24,
+  xxl: 32,
+  full: 999,
 };
+
+// ========================================
+// TYPOGRAPHY
+// ========================================
+
+export const typography = {
+  size: {
+    xs: 11,
+    sm: 12,
+    bodySmall: 13,
+    body: 14,
+    md: 15,
+    lg: 16,
+    xl: 18,
+    heading: 20,
+    title: 24,
+    display: 28,
+    hero: 32,
+  },
+
+  weight: {
+    regular: "400",
+    medium: "500",
+    semibold: "600",
+    bold: "700",
+    extraBold: "800",
+  },
+
+  lineHeight: {
+    small: 16,
+    body: 21,
+    heading: 28,
+    title: 34,
+  },
+};
+
+// ========================================
+// COMPONENT SIZES
+// ========================================
+
+export const sizes = {
+  touchTarget: 44,
+  buttonHeight: 52,
+  inputHeight: 50,
+  iconSmall: 16,
+  iconMedium: 20,
+  iconLarge: 24,
+  screenPadding: 20,
+  maxContentWidth: 1200,
+};
+
+// ========================================
+// SHADOWS
+// ========================================
+
+export const shadows = {
+  none: {
+    elevation: 0,
+    shadowOpacity: 0,
+  },
+
+  small: {
+    shadowColor: "#0F172A",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+
+  medium: {
+    shadowColor: "#0F172A",
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+};
+
+// ========================================
+// COMPLETE THEME
+// ========================================
+
+export const theme = {
+  colors,
+  spacing,
+  radius,
+  typography,
+  sizes,
+  shadows,
+};
+
+export default theme;
